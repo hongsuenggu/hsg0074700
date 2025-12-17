@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="연료계산">
+    <meta name="description" content="화물차 연료 소모량 일일 계산기">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>연료 계산기</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-icon">🚛</div>
+            <h1 class="vehicle-number" id="vehicleDisplay" title="클릭하여 수정">
+                <span id="vehicleText">차량번호 설정</span>
+                <span class="edit-icon">✏️</span>
+            </h1>
+            <p>화물차 일일 연료 관리</p>
+        </header>
+
+        <section class="date-section">
+            <div class="date-display">
+                <span class="date-label">📅 오늘 날짜</span>
+                <span class="date-value" id="currentDate"></span>
+            </div>
+        </section>
+
+        <section class="coupang-section">
+            <a href="https://link.coupang.com/a/dfdogv" target="_blank" rel="noopener noreferrer" class="coupang-link">
+                <span class="coupang-icon">🛒</span>
+                <span class="coupang-text">쿠팡에서 할인 상품 보기</span>
+                <span class="coupang-arrow">→</span>
+            </a>
+            <p class="coupang-notice">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.</p>
+        </section>
+
+        <section class="naver-section">
+            <a href="https://naver.me/xDCGGKVe" target="_blank" rel="noopener noreferrer" class="naver-link"
+                onclick="window.open(this.href); return false;">
+                <span class="naver-icon">🗺️</span>
+                <span class="naver-text">네이버 바로가기</span>
+                <span class="naver-arrow">→</span>
+            </a>
+        </section>
+
+        <main class="main-content">
+            <section class="input-section">
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">🚛</span>
+                        <div class="input-info">
+                            <h3>차량 주행거리</h3>
+                            <div class="efficiency-setting">
+                                <span>연비:</span>
+                                <input type="number" id="vehicleEfficiency" value="4.6" min="0.1" step="0.1"
+                                    inputmode="decimal">
+                                <span>km/L</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dual-input">
+                        <div class="input-group">
+                            <label>전일 누적 km</label>
+                            <div class="input-field readonly">
+                                <input type="number" id="prevOdometer" readonly>
+                                <span class="input-unit">km</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>오늘 누적 km</label>
+                            <div class="input-field">
+                                <input type="number" id="todayOdometer" placeholder="0" inputmode="decimal" min="0">
+                                <span class="input-unit">km</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calculated-value">
+                        <span class="calc-label">📏 오늘 주행거리</span>
+                        <span class="calc-value" id="todayDistance">0 km</span>
+                    </div>
+                </div>
+
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">❄️</span>
+                        <div class="input-info">
+                            <h3>냉동기 가동시간</h3>
+                            <div class="efficiency-setting">
+                                <span>소모량:</span>
+                                <input type="number" id="freezerConsumption" value="2" min="0.1" step="0.1"
+                                    inputmode="decimal">
+                                <span>L/시간</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dual-input">
+                        <div class="input-group">
+                            <label>전일 누적 시간</label>
+                            <div class="input-field readonly">
+                                <input type="number" id="prevFreezer" readonly>
+                                <span class="input-unit">시간</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>오늘 누적 시간</label>
+                            <div class="input-field">
+                                <input type="number" id="todayFreezer" placeholder="0" inputmode="decimal" min="0"
+                                    step="0.1">
+                                <span class="input-unit">시간</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="calculated-value">
+                        <span class="calc-label">⏱️ 오늘 가동시간</span>
+                        <span class="calc-value" id="todayFreezerTime">0 시간</span>
+                    </div>
+                </div>
+
+                <section class="settings-section-inline">
+                    <button class="btn btn-outline" id="setInitialBtn">
+                        <span>⚙️</span> 전일 누적값 수정
+                    </button>
+                </section>
+
+                <div class="input-card">
+                    <div class="input-header">
+                        <span class="input-icon">⛽</span>
+                        <div class="input-info">
+                            <h3>오늘 주유량</h3>
+                            <p>오늘 주유한 연료량</p>
+                        </div>
+                    </div>
+                    <div class="single-input">
+                        <div class="input-group">
+                            <label>주유량</label>
+                            <div class="input-field">
+                                <input type="number" id="todayRefuel" placeholder="0" inputmode="decimal" min="0"
+                                    step="0.1">
+                                <span class="input-unit">L</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-card photo-card">
+                    <div class="input-header">
+                        <span class="input-icon">📷</span>
+                        <div class="input-info">
+                            <h3>일지 사진</h3>
+                            <p>하루 일지를 사진으로 기록</p>
+                        </div>
+                    </div>
+                    <div class="photo-upload-area">
+                        <input type="file" id="photoInput" accept="image/*" capture="environment"
+                            style="display: none;">
+                        <div class="photo-button-group">
+                            <button class="photo-upload-btn camera-btn" id="photoCameraBtn">
+                                <span>📷</span>
+                                <span>카메라</span>
+                            </button>
+                            <button class="photo-upload-btn gallery-btn" id="photoGalleryBtn">
+                                <span>🖼️</span>
+                                <span>갤러리</span>
+                            </button>
+                        </div>
+                        <div class="photo-preview" id="photoPreview" style="display: none;">
+                            <img id="previewImage" alt="미리보기">
+                            <button class="photo-remove-btn" id="photoRemoveBtn">×</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="result-section">
+                <div class="result-card">
+                    <h3>오늘의 연료 현황</h3>
+                    <div class="result-breakdown">
+                        <div class="result-item">
+                            <span class="result-label">🚛 주행 연료</span>
+                            <span class="result-value" id="drivingFuel">0.00 L</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">❄️ 냉동기 연료</span>
+                            <span class="result-value" id="freezerFuel">0.00 L</span>
+                        </div>
+                        <div class="result-divider"></div>
+                        <div class="result-item total">
+                            <span class="result-label">⛽ 총 소모 연료</span>
+                            <span class="result-value" id="totalFuel">0.00 L</span>
+                        </div>
+                        <div class="result-divider"></div>
+                        <div class="result-item refuel">
+                            <span class="result-label">🛢️ 오늘 주유량</span>
+                            <span class="result-value refuel-value" id="refuelDisplay">0.00 L</span>
+                        </div>
+                        <div class="result-item balance">
+                            <span class="result-label">📊 연료 차이</span>
+                            <span class="result-value balance-value" id="fuelBalance">0.00 L</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cost-card">
+                    <div class="cost-header">
+                        <span>💰 예상 연료비</span>
+                        <div class="fuel-price-input">
+                            <input type="number" id="fuelPrice" value="1550" inputmode="numeric" min="0">
+                            <span>원/L</span>
+                        </div>
+                    </div>
+                    <div class="cost-value" id="totalCost">0 원</div>
+                </div>
+            </section>
+
+            <section class="action-section">
+                <button class="btn btn-primary" id="saveBtn">
+                    <span>📋</span> 오늘 기록 저장
+                </button>
+                <button class="btn btn-secondary" id="resetDayBtn">
+                    <span>🔄</span> 오늘 초기화
+                </button>
+            </section>
+
+
+
+            <section class="history-section" id="historySection">
+                <div class="tab-header">
+                    <button class="tab-btn active" data-tab="daily">📋 일일 기록</button>
+                    <button class="tab-btn" data-tab="monthly">📊 월별 총계</button>
+                </div>
+
+                <div class="tab-content active" id="dailyTab">
+                    <div class="date-search-section">
+                        <div class="date-search-header">
+                            <span class="search-icon">🔍</span>
+                            <span>날짜로 기록 조회</span>
+                        </div>
+                        <div class="date-search-controls">
+                            <input type="date" id="searchDate" class="date-search-input">
+                            <button class="btn-search" id="searchDateBtn">조회</button>
+                        </div>
+                        <div class="search-result" id="searchResult" style="display: none;"></div>
+                    </div>
+                    <div class="history-header collapsible" id="historyToggle">
+                        <h3>최근 기록</h3>
+                        <span class="toggle-arrow" id="toggleArrow">▼</span>
+                    </div>
+                    <div class="history-list collapsed" id="historyList"></div>
+                </div>
+
+                <div class="tab-content" id="monthlyTab">
+                    <div class="date-range-section">
+                        <div class="date-range-toggle">
+                            <button class="range-btn active" data-mode="month" id="monthModeBtn">월별</button>
+                            <button class="range-btn" data-mode="custom" id="customModeBtn">기간 설정</button>
+                        </div>
+                        <div class="month-selector" id="monthSelector">
+                            <button class="month-nav-btn" id="prevMonth">◀</button>
+                            <span class="month-display" id="monthDisplay">2024년 12월</span>
+                            <button class="month-nav-btn" id="nextMonth">▶</button>
+                        </div>
+                        <div class="custom-date-range" id="customDateRange" style="display: none;">
+                            <div class="date-input-group">
+                                <label>시작일</label>
+                                <input type="date" id="startDate">
+                            </div>
+                            <span class="date-separator">~</span>
+                            <div class="date-input-group">
+                                <label>종료일</label>
+                                <input type="date" id="endDate">
+                            </div>
+                            <button class="btn-apply" id="applyDateRange">적용</button>
+                        </div>
+                    </div>
+
+                    <div class="monthly-summary" id="monthlySummary">
+                        <div class="summary-card">
+                            <div class="summary-icon">🚛</div>
+                            <div class="summary-info">
+                                <span class="summary-label">총 주행거리</span>
+                                <span class="summary-value" id="monthlyDistance">0 km</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">❄️</div>
+                            <div class="summary-info">
+                                <span class="summary-label">총 냉동기 시간</span>
+                                <span class="summary-value" id="monthlyFreezerTime">0 시간</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">⛽</div>
+                            <div class="summary-info">
+                                <span class="summary-label">총 연료 소모량</span>
+                                <span class="summary-value highlight" id="monthlyFuel">0 L</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">🛢️</div>
+                            <div class="summary-info">
+                                <span class="summary-label">총 주유량</span>
+                                <span class="summary-value refuel-highlight" id="monthlyRefuel">0 L</span>
+                            </div>
+                        </div>
+                        <div class="summary-card full-width">
+                            <div class="summary-icon">📊</div>
+                            <div class="summary-info">
+                                <span class="summary-label">연료 차이 (주유량 - 소모량)</span>
+                                <span class="summary-value balance" id="monthlyBalance">0 L</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">💰</div>
+                            <div class="summary-info">
+                                <span class="summary-label">총 연료비</span>
+                                <span class="summary-value cost" id="monthlyCost">0 원</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="monthly-details">
+                        <h4>📅 <span id="periodLabel">해당 월</span> 상세 기록</h4>
+                        <div class="monthly-list" id="monthlyList"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="install-banner" id="installBanner">
+            <span>📱 홈 화면에 추가하기</span>
+            <button class="btn-install" id="installBtn">설치</button>
+            <button class="btn-close" id="closeBanner">&times;</button>
+        </div>
+    </div>
+
+    <div class="modal" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🚛 차량번호 설정</h2>
+                <button class="modal-close" id="vehicleModalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>차량 번호</label>
+                    <input type="text" id="vehicleInput" placeholder="예: 서울 12가 3456" maxlength="20">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="vehicleModalCancel">취소</button>
+                <button class="btn btn-primary" id="vehicleModalSave">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="initialModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 전일 누적값 설정</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>전일 누적 주행거리 (km)</label>
+                    <input type="number" id="initOdometer" placeholder="0" inputmode="decimal">
+                </div>
+                <div class="form-group">
+                    <label>전일 누적 냉동기 시간</label>
+                    <input type="number" id="initFreezer" placeholder="0" inputmode="decimal" step="0.1">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">취소</button>
+                <button class="btn btn-primary" id="modalSave">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="recordDetailModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>📋 <span id="detailModalDate">기록 상세</span></h2>
+                <button class="modal-close" id="detailModalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-icon">🚛</span>
+                        <div class="detail-info">
+                            <span class="detail-label">주행거리</span>
+                            <span class="detail-value" id="detailDistance">0 km</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">❄️</span>
+                        <div class="detail-info">
+                            <span class="detail-label">냉동기 시간</span>
+                            <span class="detail-value" id="detailFreezerTime">0 시간</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">⛽</span>
+                        <div class="detail-info">
+                            <span class="detail-label">총 연료 소모</span>
+                            <span class="detail-value highlight" id="detailTotalFuel">0 L</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🛢️</span>
+                        <div class="detail-info">
+                            <span class="detail-label">주유량</span>
+                            <span class="detail-value" id="detailRefuel">0 L</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">💰</span>
+                        <div class="detail-info">
+                            <span class="detail-label">연료비</span>
+                            <span class="detail-value" id="detailCost">0 원</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📊</span>
+                        <div class="detail-info">
+                            <span class="detail-label">연료 차이</span>
+                            <span class="detail-value" id="detailBalance">0 L</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-odometer">
+                    <div class="odometer-row">
+                        <span>전일 누적 km:</span>
+                        <span id="detailPrevOdo">0</span>
+                    </div>
+                    <div class="odometer-row">
+                        <span>당일 누적 km:</span>
+                        <span id="detailTodayOdo">0</span>
+                    </div>
+                    <div class="odometer-row">
+                        <span>전일 냉동기 시간:</span>
+                        <span id="detailPrevFreezer">0</span>
+                    </div>
+                    <div class="odometer-row">
+                        <span>당일 냉동기 시간:</span>
+                        <span id="detailTodayFreezer">0</span>
+                    </div>
+                </div>
+                <div class="detail-photo-section" id="detailPhotoSection" style="display: none;">
+                    <h4>📷 일지 사진</h4>
+                    <div class="detail-photo-container">
+                        <img id="detailPhoto" alt="일지 사진">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="detailModalCloseBtn">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => { });
+            });
+        }
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        const installBtn = document.getElementById('installBtn');
+        const closeBanner = document.getElementById('closeBanner');
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (localStorage.getItem('installBannerHidden') !== 'true') {
+                installBanner.classList.add('show');
+            }
+        });
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBanner.classList.remove('show');
+            }
+        });
+        closeBanner.addEventListener('click', () => {
+            installBanner.classList.remove('show');
+            localStorage.setItem('installBannerHidden', 'true');
+        });
+    </script>
+</body>
+
+</html>
